@@ -46,6 +46,16 @@
   var p = (q.get('p') || '').replace(/\D/g, '');
   var t = q.get('t') || '';
   var enc = encodeURIComponent(t);
+  /* YKTHX 2026-11-21: thank-you button links carry k=<Today row key>. Tell our Apps Script (YK Thank-you mark)
+     so the sheet row turns into "✔ Thank-you sent". Only the row key is sent — never the phone number or message. */
+  var k = q.get('k') || '';
+  var YKX = 'https://script.google.com/macros/s/AKfycbwjq_cGWRKwimb9pnVByeqiB3zJBYQQK6JTr6zmHgxcVNjFpY9r5fvdVfmmDVnKIZgSUA/exec';
+  var marked = false;
+  var mark = function () {
+    if (!k || marked) return; marked = true;
+    var u = YKX + '?k=' + encodeURIComponent(k);
+    try { fetch(u, { mode: 'no-cors', keepalive: true, credentials: 'omit' }); } catch (e) { try { new Image().src = u; } catch (e2) {} }
+  };
   var app = 'whatsapp://send?phone=' + p + '&text=' + enc;
   var web = 'https://web.whatsapp.com/send?phone=' + p + '&text=' + enc;
   var $ = function (id) { return document.getElementById(id); };
@@ -82,12 +92,13 @@
 
   if (!p) { btns.style.display = 'block'; return; }
 
-  aWeb.onclick = function (e) { e.preventDefault(); setMode('web'); location.replace(web); };
+  aWeb.onclick = function (e) { e.preventDefault(); setMode('web'); mark(); location.replace(web); };
   aApp.onclick = function (e) { e.preventDefault(); setMode('app'); sendApp(); };
 
   if (getMode() === 'web') {
     document.title = 'Opening WhatsApp Web…';
     h.textContent = 'Opening WhatsApp Web…'; sub.textContent = '';
+    mark();
     location.replace(web);
     return;
   }
@@ -96,6 +107,7 @@
   var appTookFocus = false;
   window.addEventListener('blur', function () { appTookFocus = true; });
   document.addEventListener('visibilitychange', function () { if (document.hidden) appTookFocus = true; });
+  mark();
   location.href = app;                       /* sent once only — a 2nd automatic send pasted the text twice */
   setTimeout(scrub, 2500);
   setTimeout(function () { if (appTookFocus) { try { window.close(); } catch (e) {} } }, 4000);
