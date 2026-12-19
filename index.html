@@ -60,7 +60,8 @@
   var web = 'https://web.whatsapp.com/send?phone=' + p + '&text=' + enc;
   var $ = function (id) { return document.getElementById(id); };
   var h = $('h'), sub = $('sub'), btns = $('btns'), fbtext = $('fbtext'), aApp = $('app'), aWeb = $('web'), sw = $('switch');
-  var getMode = function () { try { return localStorage.getItem('yk_wa_mode') || 'app'; } catch (e) { return 'app'; } };
+  /* YKASK 2026-12-19: a computer that never chose gets null → it is asked once (app or web). */
+  var getMode = function () { try { return localStorage.getItem('yk_wa_mode'); } catch (e) { return null; } };
   var setMode = function (m) { try { localStorage.setItem('yk_wa_mode', m); } catch (e) {} };
   var scrub = function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} };
 
@@ -95,15 +96,14 @@
   aWeb.onclick = function (e) { e.preventDefault(); setMode('web'); mark(); location.replace(web); };
   aApp.onclick = function (e) { e.preventDefault(); setMode('app'); sendApp(); };
 
-  if (getMode() === 'web') {
+  var goWeb = function () {
     document.title = 'Opening WhatsApp Web…';
     h.textContent = 'Opening WhatsApp Web…'; sub.textContent = '';
     mark();
     location.replace(web);
-    return;
-  }
+  };
 
-  /* app mode (default) */
+  var goApp = function () {
   var appTookFocus = false;
   window.addEventListener('blur', function () { appTookFocus = true; });
   document.addEventListener('visibilitychange', function () { if (document.hidden) appTookFocus = true; });
@@ -115,6 +115,21 @@
     if (!appTookFocus) { h.textContent = 'WhatsApp app didn\'t open?'; sub.textContent = 'Use WhatsApp Web below — this computer will remember it.'; aWeb.className = 'btn big'; aApp.className = 'btn web small'; fbtext.style.display = 'none'; }
     btns.style.display = 'block'; showSwitch('web');
   }, 3000);
+  };
+
+  var mode = getMode();
+  if (mode === 'web') { goWeb(); return; }
+  if (mode === 'app') { goApp(); return; }
+
+  /* YKASK: first time on this computer — ask once, then remember (localStorage) */
+  document.title = 'Open WhatsApp';
+  h.textContent = 'How do you want to open WhatsApp on this computer?';
+  sub.textContent = 'We will remember your choice on this computer.';
+  btns.style.display = 'block'; fbtext.style.display = 'none';
+  aApp.textContent = '💻 WhatsApp app'; aApp.className = 'btn big';
+  aWeb.textContent = '🌐 WhatsApp Web'; aWeb.className = 'btn big';
+  aApp.onclick = function (e) { e.preventDefault(); setMode('app'); btns.style.display = 'none'; aApp.textContent = 'Open chat'; aWeb.textContent = 'Use WhatsApp Web'; aWeb.onclick = function (ev) { ev.preventDefault(); setMode('web'); location.replace(web); }; aApp.onclick = function (ev) { ev.preventDefault(); sendApp(); }; h.textContent = '✅ WhatsApp is open — you can close this tab'; sub.textContent = ''; goApp(); };
+  aWeb.onclick = function (e) { e.preventDefault(); setMode('web'); goWeb(); };
 })();
 </script>
 </body>
