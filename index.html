@@ -62,7 +62,7 @@
   var h = $('h'), sub = $('sub'), btns = $('btns'), fbtext = $('fbtext'), aApp = $('app'), aWeb = $('web'), sw = $('switch');
   /* YKASK 2026-12-19: a computer that never chose gets null → it is asked once (app or web). */
   var getMode = function () { try { return localStorage.getItem('yk_wa_mode'); } catch (e) { return null; } };
-  var setMode = function (m) { try { localStorage.setItem('yk_wa_mode', m); } catch (e) {} };
+  var setMode = function (m) { try { localStorage.setItem('yk_wa_mode', m); localStorage.setItem('yk_wa_lm_asked', '1'); } catch (e) {} };
   var scrub = function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} };
 
   aApp.href = app;
@@ -118,6 +118,11 @@
   };
 
   var mode = getMode();
+  /* YKASKLM 2026-12-19 (Jii): every LM computer chooses again once — a Landmark Orchard link on a computer
+     that has not answered since this change ignores the old saved mode and asks. SV computers are not affected. */
+  var lmAsk = false;
+  try { lmAsk = /Landmark Orchard/.test(t) && !localStorage.getItem('yk_wa_lm_asked'); } catch (e) {}
+  if (lmAsk) mode = null;
   if (mode === 'web') { goWeb(); return; }
   if (mode === 'app') { goApp(); return; }
 
