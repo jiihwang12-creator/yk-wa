@@ -62,7 +62,7 @@
   var h = $('h'), sub = $('sub'), btns = $('btns'), fbtext = $('fbtext'), aApp = $('app'), aWeb = $('web'), sw = $('switch');
   /* YKASK 2026-12-19: a computer that never chose gets null → it is asked once (app or web). */
   var getMode = function () { try { return localStorage.getItem('yk_wa_mode'); } catch (e) { return null; } };
-  var setMode = function (m) { try { localStorage.setItem('yk_wa_mode', m); localStorage.setItem('yk_wa_lm_asked', '1'); } catch (e) {} };
+  var setMode = function (m) { try { localStorage.setItem('yk_wa_mode', m); localStorage.setItem('yk_wa_lm_asked', '1'); localStorage.setItem('yk_wa_sv_asked', '1'); } catch (e) {} };
   var scrub = function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} };
 
   aApp.href = app;
@@ -118,14 +118,11 @@
   };
 
   var mode = getMode();
-  /* YKSVAPP 2026-12-22 (Jii): at Star Vista the button must open the WhatsApp app directly, as before 19 Dec.
-     A Star Vista link resets this computer to the app ONCE, and SV computers are never asked app/web.
-     (If a computer has no desktop app, the 'Use WhatsApp Web' button still appears after 3 s.) */
-  var isSV = /Star Vista/.test(t);
-  if (isSV) {
-    try { if (!localStorage.getItem('yk_wa_sv_app')) { localStorage.setItem('yk_wa_mode', 'app'); localStorage.setItem('yk_wa_sv_app', '1'); mode = 'app'; } } catch (e) {}
-    if (!mode) mode = 'app';
-  }
+  /* YKASKSV 2026-12-22 20:21 (Jii): replaces YKSVAPP. Every SV computer shows the pink choice screen again ONCE
+     (app or web) — the manager will pick the app. After she picks, that computer remembers it. */
+  var svAsk = false;
+  try { svAsk = /Star Vista/.test(t) && !localStorage.getItem('yk_wa_sv_asked'); } catch (e) {}
+  if (svAsk) mode = null;
   /* YKASKLM 2026-12-19 (Jii): every LM computer chooses again once — a Landmark Orchard link on a computer
      that has not answered since this change ignores the old saved mode and asks. SV computers are not affected. */
   var lmAsk = false;
