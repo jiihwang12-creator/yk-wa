@@ -121,7 +121,7 @@
   /* YKASKSV 2026-12-22 20:21 (Jii): replaces YKSVAPP. Every SV computer shows the pink choice screen again ONCE
      (app or web) — the manager will pick the app. After she picks, that computer remembers it. */
   var svAsk = false;
-  try { svAsk = /Star Vista/.test(t) && !localStorage.getItem('yk_wa_sv_asked'); } catch (e) {}
+  try { svAsk = (/Star Vista/.test(t) || !!localStorage.getItem('yk_wa_sv_app')) && !localStorage.getItem('yk_wa_sv_asked'); /* SV promo texts may not say 'Star Vista' — a computer that took an SV link today (yk_wa_sv_app) is an SV computer */ } catch (e) {}
   if (svAsk) mode = null;
   /* YKASKLM 2026-12-19 (Jii): every LM computer chooses again once — a Landmark Orchard link on a computer
      that has not answered since this change ignores the old saved mode and asks. SV computers are not affected. */
