@@ -118,6 +118,14 @@
   };
 
   var mode = getMode();
+  /* YKSVAPP 2026-12-22 (Jii): at Star Vista the button must open the WhatsApp app directly, as before 19 Dec.
+     A Star Vista link resets this computer to the app ONCE, and SV computers are never asked app/web.
+     (If a computer has no desktop app, the 'Use WhatsApp Web' button still appears after 3 s.) */
+  var isSV = /Star Vista/.test(t);
+  if (isSV) {
+    try { if (!localStorage.getItem('yk_wa_sv_app')) { localStorage.setItem('yk_wa_mode', 'app'); localStorage.setItem('yk_wa_sv_app', '1'); mode = 'app'; } } catch (e) {}
+    if (!mode) mode = 'app';
+  }
   /* YKASKLM 2026-12-19 (Jii): every LM computer chooses again once — a Landmark Orchard link on a computer
      that has not answered since this change ignores the old saved mode and asks. SV computers are not affected. */
   var lmAsk = false;
