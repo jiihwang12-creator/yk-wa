@@ -62,7 +62,7 @@
   var h = $('h'), sub = $('sub'), btns = $('btns'), fbtext = $('fbtext'), aApp = $('app'), aWeb = $('web'), sw = $('switch');
   /* YKASK 2026-12-19: a computer that never chose gets null → it is asked once (app or web). */
   var getMode = function () { try { return localStorage.getItem('yk_wa_mode'); } catch (e) { return null; } };
-  var setMode = function (m) { try { localStorage.setItem('yk_wa_mode', m); localStorage.setItem('yk_wa_lm_asked', '1'); localStorage.setItem('yk_wa_sv_asked', '1'); } catch (e) {} };
+  var setMode = function (m) { try { localStorage.setItem('yk_wa_mode', m); localStorage.setItem('yk_wa_lm_asked', '1'); localStorage.setItem('yk_wa_sv_asked', '1'); localStorage.setItem('yk_wa_sv_ask2', '1'); } catch (e) {} };
   var scrub = function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} };
 
   aApp.href = app;
@@ -121,7 +121,8 @@
   /* YKASKSV 2026-12-22 20:21 (Jii): replaces YKSVAPP. Every SV computer shows the pink choice screen again ONCE
      (app or web) — the manager will pick the app. After she picks, that computer remembers it. */
   var svAsk = false;
-  try { svAsk = (/Star Vista/.test(t) || !!localStorage.getItem('yk_wa_sv_app')) && !localStorage.getItem('yk_wa_sv_asked'); /* SV promo texts may not say 'Star Vista' — a computer that took an SV link today (yk_wa_sv_app) is an SV computer */ } catch (e) {}
+  try { svAsk = !/Landmark Orchard/.test(t) && (/Star Vista/.test(t) || !!localStorage.getItem('yk_wa_sv_app')) && !localStorage.getItem('yk_wa_sv_ask2'); /* YKASKSV2 2026-12-23 08:28 (Jii): ask every SV computer once more — old saved choice is cleared */
+  if (svAsk) { try { localStorage.removeItem('yk_wa_mode'); } catch (e) {} } /* SV promo texts may not say 'Star Vista' — a computer that took an SV link today (yk_wa_sv_app) is an SV computer */ } catch (e) {}
   if (svAsk) mode = null;
   /* YKASKLM 2026-12-19 (Jii): every LM computer chooses again once — a Landmark Orchard link on a computer
      that has not answered since this change ignores the old saved mode and asks. SV computers are not affected. */
